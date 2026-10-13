@@ -625,6 +625,19 @@ Close the current Canonization packaging/runtime-contract drift without changing
 Что имеем? Canon022 runtime package/bundle drift repaired and local PHP/Symfony gates GREEN.
 Что осталось? Preserve and integrate the verified patch; PostgreSQL schema and external consumer compatibility still require dedicated evidence.
 
+## 2026-10-12 — engine-20261004103222-attaching-6b03ad storage hardening
+
+- Local Console MCP reconnaissance: clean synchronized master at a273ee52b779f1ee18bd9a278362b2457e3d8b7a before this pass; read root AGENTS.md, README.md, Composer manifests, Gating-related contracts and current LocalStorage/upload implementation and tests. Read Objecting/Cruding/Viewing/Interfacing README and Composer surfaces.
+- Consulted normative Canonization .canonization/Governance/Architecture/Rule/Canon052GatingIntegrationRule.md: Gating owner holds executable rule policy, consumer .gating/ is artifact-only. The historical September 29 RED is stale; current .gating/README.md states generated-artifact ownership. Canon021 mapping: no generic CRUD was introduced; App\\Attaching remains the namespace.
+- Prior to mutation, composer quality passed: PHP-CS-Fixer 0/98, PHPStan 0 errors, PHPUnit 47 tests / 255 assertions, Gating 0 failures / 0 warnings / 3 skips.
+- RC-critical selected: reject symlinked descendants inside the local attachment storage root, since lexical parent-segment validation alone does not prevent traversal through an existing symbolic link. Added targeted regression coverage; root itself may remain a managed mount/symlink. Race-free hostile-filesystem containment is not claimed.
+- Growth-only candidates: resumable transfers, remote object-storage drivers and richer lifecycle telemetry. They are not RC gates.
+- Safeguards: preserve external repositories, existing runtime, user-local files and database state. No UI was modified, therefore screenshot artifacts are not applicable.
+- Post-mutation composer quality: exit 0; PHP-CS-Fixer 0/98, PHPStan no errors, PHPUnit 48 tests / 255 assertions with one Windows-only symlink test skipped, Gating 0 failures / 0 warnings / 3 skips. Unix symlink regression and isolated PostgreSQL end-to-end verification remain outstanding. No UI changed; no new visual evidence is applicable.
+
+Что имеем? Existing quality baseline green; specific local storage boundary strengthening implemented with a regression.
+Что осталось? Run post-change quality, inspect regression outcome, record actual acceptance, commit/push if green, and retain isolated PostgreSQL/external API compatibility verification as scoped follow-up.
+
 
 
 

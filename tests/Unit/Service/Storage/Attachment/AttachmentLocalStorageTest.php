@@ -51,6 +51,35 @@ final class AttachmentLocalStorageTest extends TestCase
         $storage->readStream('missing-'.bin2hex(random_bytes(8)).'.bin');
     }
 
+    public function testItRejectsSymlinkedStorageDescendants(): void
+    {
+        if ('\\' === DIRECTORY_SEPARATOR) {
+            self::markTestSkipped('Windows symlink permissions vary; this regression is exercised on Unix CI.');
+        }
+
+        $root = sys_get_temp_dir().DIRECTORY_SEPARATOR.'attaching-root-'.bin2hex(random_bytes(8));
+        $outside = sys_get_temp_dir().DIRECTORY_SEPARATOR.'attaching-outside-'.bin2hex(random_bytes(8));
+        mkdir($root);
+        mkdir($outside);
+        $link = $root.DIRECTORY_SEPARATOR.'linked';
+
+        try {
+            if (!@symlink($outside, $link)) {
+                self::markTestSkipped('Creating directory symlinks is not permitted on this runtime.');
+            }
+
+            $storage = new AttachmentLocalStorage($root);
+            $this->expectException(AttachmentStorageException::class);
+            $storage->resolveAbsolutePath('linked/attachment.bin');
+        } finally {
+            if (is_link($link)) {
+                unlink($link);
+            }
+            rmdir($outside);
+            rmdir($root);
+        }
+    }
+
     #[DataProvider('unsafePathProvider')]
     public function testItRejectsPathsThatCanEscapeOrBypassTheStorageRoot(string $path): void
     {
