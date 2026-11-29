@@ -48,11 +48,11 @@
   },
   "autoload": {
     "psr-4": {
-      "App\\": "app/",
       "App\\Attaching\\": "src/"
     }
   },
   "autoload-dev": {
+    "classmap": ["app/Kernel.php"],
     "psr-4": {
       "App\\Attaching\\Tests\\": "tests/"
     }
