@@ -13,10 +13,21 @@ final class StandaloneKernelIsolationTest extends TestCase
     {
         $root = dirname(__DIR__, 2);
         foreach (['composer.json', 'composer.prod.json'] as $file) {
-            $manifest = json_decode(file_get_contents($root.'/'.$file), true, 512, JSON_THROW_ON_ERROR);
+            $contents = file_get_contents($root.'/'.$file);
+            self::assertIsString($contents);
+            $manifest = json_decode($contents, true, 512, JSON_THROW_ON_ERROR);
+            self::assertIsArray($manifest);
+            self::assertIsArray($manifest['autoload'] ?? null);
+            self::assertIsArray($manifest['autoload']['psr-4'] ?? null);
             $loader = new ClassLoader();
             foreach ($manifest['autoload']['psr-4'] as $prefix => $paths) {
-                $loader->addPsr4($prefix, array_map(static fn (string $path): string => $root.'/'.$path, (array) $paths));
+                self::assertIsString($prefix);
+                $resolved = [];
+                foreach (is_array($paths) ? $paths : [$paths] as $path) {
+                    self::assertIsString($path);
+                    $resolved[] = $root.'/'.$path;
+                }
+                $loader->addPsr4($prefix, $resolved);
             }
 
             self::assertFalse($loader->findFile(\App\Kernel::class));
@@ -25,7 +36,9 @@ final class StandaloneKernelIsolationTest extends TestCase
 
         self::assertFileExists($root.'/app/Kernel.php');
         foreach (['bin/console', 'public/index.php'] as $entry) {
-            self::assertStringContainsString("'/app/Kernel.php'", file_get_contents($root.'/'.$entry));
+            $contents = file_get_contents($root.'/'.$entry);
+            self::assertIsString($contents);
+            self::assertStringContainsString("'/app/Kernel.php'", $contents);
         }
     }
 }
