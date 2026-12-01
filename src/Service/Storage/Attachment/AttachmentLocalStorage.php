@@ -50,7 +50,20 @@ final readonly class AttachmentLocalStorage implements AttachmentStorageInterfac
 
     public function resolveAbsolutePath(string $path): string
     {
-        return rtrim($this->rootPath, '/\\').DIRECTORY_SEPARATOR.$this->normalizeRelativePath($path);
+        $root = rtrim($this->rootPath, '/\\');
+        $relativePath = $this->normalizeRelativePath($path);
+        $candidate = $root;
+
+        // Symlinked descendants can bypass lexical path traversal checks.
+        foreach (explode(DIRECTORY_SEPARATOR, $relativePath) as $segment) {
+            $candidate .= DIRECTORY_SEPARATOR.$segment;
+
+            if (is_link($candidate)) {
+                throw new AttachmentStorageException('Attachment storage path must not traverse symbolic links.');
+            }
+        }
+
+        return $candidate;
     }
 
     private function normalizeRelativePath(string $path): string

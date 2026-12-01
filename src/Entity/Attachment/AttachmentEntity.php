@@ -25,6 +25,8 @@ use Doctrine\ORM\Mapping as ORM;
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'attachment')]
+#[ORM\UniqueConstraint(name: 'UNIQ_795FD9BBD17F50A6', columns: ['uuid'])]
+#[ORM\UniqueConstraint(name: 'UNIQ_795FD9BB989D9B62', columns: ['slug'])]
 class AttachmentEntity implements ObjectEntityInterface
 {
     use ObjectIdentityEmbeddableTrait;
