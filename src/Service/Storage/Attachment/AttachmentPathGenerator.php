@@ -11,9 +11,21 @@ final class AttachmentPathGenerator implements AttachmentPathGeneratorInterface
 {
     public function generate(AttachmentType $type, string $checksum, ?string $extension = null): string
     {
+        if (1 !== preg_match('/^[a-f0-9]{12}/', $checksum)) {
+            throw new \InvalidArgumentException('Attachment checksum prefix must be 12 hexadecimal characters.');
+        }
+
+        $suffix = '';
+        if (null !== $extension && '' !== $extension) {
+            if (1 !== preg_match('/^[A-Za-z0-9]{1,16}$/', $extension)) {
+                throw new \InvalidArgumentException('Attachment extension must contain only letters and digits.');
+            }
+
+            $suffix = '.'.$extension;
+        }
+
         $now = new \DateTimeImmutable();
         $randomSuffix = bin2hex(random_bytes(8));
-        $suffix = null !== $extension && '' !== $extension ? '.'.$extension : '';
 
         return sprintf(
             '%s/%s/%s/%s/%s-%s%s',
