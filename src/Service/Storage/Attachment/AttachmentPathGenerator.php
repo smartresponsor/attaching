@@ -17,7 +17,7 @@ final class AttachmentPathGenerator implements AttachmentPathGeneratorInterface
 
         $suffix = '';
         if (null !== $extension && '' !== $extension) {
-            if (1 !== preg_match('/^[A-Za-z0-9]{1,16}$/', $extension)) {
+            if (1 !== preg_match('/\A[A-Za-z0-9]{1,16}\z/', $extension)) {
                 throw new \InvalidArgumentException('Attachment extension must contain only letters and digits.');
             }
 

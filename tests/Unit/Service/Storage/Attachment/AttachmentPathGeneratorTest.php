@@ -17,7 +17,7 @@ final class AttachmentPathGeneratorTest extends TestCase
 
         self::assertStringStartsWith('media/', $path);
         self::assertStringEndsWith('.png', $path);
-        self::assertMatchesRegularExpression('#^media/\d{4}/\d{2}/\d{2}/[a-f0-9]{16}-a{12}\.png$#', $path);
+        self::assertMatchesRegularExpression('#\Amedia/\d{4}/\d{2}/\d{2}/[a-f0-9]{16}-a{12}\.png\z#', $path);
         self::assertStringNotContainsString('..', $path);
     }
 
@@ -25,7 +25,7 @@ final class AttachmentPathGeneratorTest extends TestCase
     {
         $generator = new AttachmentPathGenerator();
 
-        foreach (['png/../../secret', '..', '.png', 'png.php', str_repeat('a', 17)] as $extension) {
+        foreach (['png/../../secret', '..', '.png', 'png.php', str_repeat('a', 17), "png\n", "png\r\n", "png\t", "PNG\n"] as $extension) {
             try {
                 $generator->generate(AttachmentType::Document, str_repeat('b', 64), $extension);
                 self::fail('Expected an unsafe extension to be rejected.');
@@ -42,6 +42,14 @@ final class AttachmentPathGeneratorTest extends TestCase
         }
 
         $withoutExtension = $generator->generate(AttachmentType::Media, str_repeat('c', 64), '');
-        self::assertMatchesRegularExpression('#^media/\d{4}/\d{2}/\d{2}/[a-f0-9]{16}-c{12}$#', $withoutExtension);
+        self::assertMatchesRegularExpression('#\Amedia/\d{4}/\d{2}/\d{2}/[a-f0-9]{16}-c{12}\z#', $withoutExtension);
+
+        $nullExtension = $generator->generate(AttachmentType::Media, str_repeat('d', 64), null);
+        self::assertMatchesRegularExpression('#\Amedia/\d{4}/\d{2}/\d{2}/[a-f0-9]{16}-d{12}\z#', $nullExtension);
+
+        foreach (['png', 'PNG', 'p12'] as $extension) {
+            $path = $generator->generate(AttachmentType::Document, str_repeat('e', 64), $extension);
+            self::assertMatchesRegularExpression('#\Adocument/\d{4}/\d{2}/\d{2}/[a-f0-9]{16}-e{12}\.'.preg_quote($extension, '#').'\z#', $path);
+        }
     }
 }
